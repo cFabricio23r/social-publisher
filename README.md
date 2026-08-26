@@ -22,3 +22,30 @@ Meta publishing, uploads, Supabase Cron, Edge Functions, OAuth, and GPT Actions 
 - Meta access tokens are stored only in `social_accounts.access_token` and are never returned by API responses.
 - The dashboard and API require Supabase Auth.
 - Public account selection uses sanitized API responses.
+
+## Meta OAuth setup
+
+Create a Meta app in Meta for Developers and configure Facebook Login with this redirect URI:
+
+```text
+http://localhost:3000/api/meta/callback
+```
+
+Set these variables in `.env.local`:
+
+```env
+META_APP_ID=
+META_APP_SECRET=
+META_GRAPH_VERSION=v23.0
+META_REDIRECT_URI=http://localhost:3000/api/meta/callback
+```
+
+The OAuth flow requests:
+
+- `pages_show_list`
+- `pages_read_engagement`
+- `pages_manage_posts`
+- `instagram_basic`
+- `instagram_content_publish`
+
+The connected Instagram account must be a professional account linked to a Facebook Page. The callback lists managed pages through the Graph API and stores both Facebook Page accounts and linked Instagram Business accounts in `social_accounts`.
