@@ -1,39 +1,22 @@
 "use client";
 
+import { useActionState } from "react";
 import { useState } from "react";
-import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { signIn } from "@/app/login/actions";
 
 export function LoginForm() {
+  const [state, formAction, pending] = useActionState(signIn, { error: null });
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setLoading(true);
-    setError(null);
-
-    const supabase = createSupabaseBrowserClient();
-    const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
-
-    setLoading(false);
-
-    if (signInError) {
-      setError(signInError.message);
-      return;
-    }
-
-    window.location.assign("/dashboard");
-  }
 
   return (
-    <form className="mt-6 space-y-4" onSubmit={onSubmit}>
+    <form className="mt-6 space-y-4" action={formAction}>
       <label className="block">
         <span className="text-sm font-medium text-stone-700">Email</span>
         <input
           className="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 outline-none focus:border-stone-900"
           type="email"
+          name="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           required
@@ -44,18 +27,19 @@ export function LoginForm() {
         <input
           className="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 outline-none focus:border-stone-900"
           type="password"
+          name="password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           required
         />
       </label>
-      {error ? <p className="text-sm text-red-700">{error}</p> : null}
+      {state.error ? <p className="text-sm text-red-700">{state.error}</p> : null}
       <button
         className="w-full rounded-md bg-stone-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
         type="submit"
-        disabled={loading}
+        disabled={pending}
       >
-        {loading ? "Entrando..." : "Entrar"}
+        {pending ? "Entrando..." : "Entrar"}
       </button>
     </form>
   );
